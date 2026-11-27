@@ -7,7 +7,8 @@
  *   1. 全局安装：import LjsTools from 'ljs-tools'; app.use(LjsTools);
  *      → 工具模块挂载为 $LJSxxx，组件全局注册，LJSws/htmlPdf 挂载为全局属性
  *   2. 局部引入：import LjsTools, { LJSdate, LJSLoading } from 'ljs-tools'
- *      （具名导出依赖 CJS 互操作，最保险的写法是 import LjsTools from 'ljs-tools'
+ *      （1.0.5 起 ESM 已补齐 29 个具名导出，与 UMD 对齐；两种写法均可用：
+ *        import { LJSdate } from 'ljs-tools' 或 import LjsTools from 'ljs-tools'
  *        后 const { LJSdate } = LjsTools）
  */
 import type { App, DefineComponent } from 'vue';

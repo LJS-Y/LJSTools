@@ -12,9 +12,11 @@
 import { createSSRApp, h } from 'vue';
 import { renderToString } from '@vue/server-renderer';
 import { existsSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import LjsTools from '../ljs-tools/index.js';
+import * as LjsToolsNamed from '../ljs-tools/index.js';
 
 const checks = [];
 
@@ -31,6 +33,22 @@ checks.push(['工具库可解构（base/num/date/fc/sm/session/Watermark）', !!
 checks.push(['9 组件可解构', !!(LJSLoading && Pagination && RightMenu && DatetypeChooseDate && DatetypeChooseDateRange && DateRange && DictTag && Particles && TextAbbreviation)]);
 checks.push(['全局对象/类可解构（LJSws/htmlPdf/mqttCreateds/DateRange_spanLimit）', !!(LJSws && typeof htmlPdf === 'function' && typeof mqttCreateds === 'function' && DateRange_spanLimit)]);
 checks.push(['Pagination.pagerCount 惰性默认（函数工厂，Node 直导安全）', typeof Pagination?.props?.pagerCount?.default === 'function']);
+
+// ===== ESM 具名导出契约（2026-11-27 补齐，兑现 index.d.ts） =====
+checks.push(['ESM 具名导出 LJSdate 可用', LjsToolsNamed.LJSdate === LjsTools.LJSdate && !!LjsToolsNamed.LJSdate]);
+checks.push(['ESM 具名导出 9 组件齐全', !!(LjsToolsNamed.LJSLoading && LjsToolsNamed.Pagination && LjsToolsNamed.RightMenu && LjsToolsNamed.DatetypeChooseDate && LjsToolsNamed.DatetypeChooseDateRange && LjsToolsNamed.DateRange && LjsToolsNamed.DictTag && LjsToolsNamed.Particles && LjsToolsNamed.TextAbbreviation)]);
+checks.push(['ESM 具名导出 install/工具/class 齐全', typeof LjsToolsNamed.install === 'function' && !!LjsToolsNamed.LJSbase && !!LjsToolsNamed.LJSsm && !!LjsToolsNamed.mqttCreateds && !!LjsToolsNamed.htmlPdf]);
+
+// ===== CJS/UMD 直导契约（2026-11-27：守卫修复后 require 必须转绿） =====
+const requireCjs = createRequire(import.meta.url);
+let cjsOk = false, cjsExports = 0, cjsErr = '';
+try {
+  const cjs = requireCjs('../ljs-tools/index.umd.cjs');
+  cjsOk = !!cjs && typeof cjs.install === 'function';
+  cjsExports = Object.keys(cjs).length;
+} catch (e) { cjsErr = e.message.split('\n')[0]; }
+checks.push(['CJS require 直导安全（Node 无 document，样式注入守卫生效）' + (cjsErr ? ' — ' + cjsErr : ''), cjsOk]);
+checks.push(['CJS 导出数与 ESM 对齐（' + cjsExports + ' 个）', cjsExports === 29]);
 
 // ===== 工具契约（纯函数 Node 实测） =====
 checks.push(['LJSbase.fieldCheck 判空（true=空）', LJSbase.fieldCheck('') === true && LJSbase.fieldCheck(null) === true && LJSbase.fieldCheck('x') === false]);

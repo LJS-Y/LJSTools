@@ -1,6 +1,6 @@
 {
   "name": "ljs-tools",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "private": false,
   "description": "ljs-tools和常用插件",
   "main": "./index.umd.cjs",
@@ -20,7 +20,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/patch-umd-guard.mjs",
     "docs:dev": "vitepress dev docs",
     "docs:build": "vitepress build docs",
     "docs:preview": "vitepress preview docs",

@@ -112,3 +112,14 @@ const globals = {
 };
 
 export default globals;
+
+// ESM 具名导出（2026-11-27 补齐，与 CJS/UMD 产物的 29 个导出对齐，兑现 index.d.ts 声明）
+// 此前 ESM 只有 default，裸 ESM 环境 `import { LJSdate }` 拿不到值；现在双路产物一致。
+export const install = globals.install;
+export {
+  LJSLoading, Pagination, RightMenu, DatetypeChooseDate, DatetypeChooseDateRange,
+  DateRange, DictTag, Particles, TextAbbreviation, LJSprivacy,
+  LJSmenu, LJSbase, LJSnum, LJSdate, LJSfc, LJSecDC, LJSsession, LJScryptoJs,
+  LJSsm, LJSrgbC, LJSurl, LJSEl, LJSWatermark, DateRange_spanLimit,
+  LJSws, htmlPdf, mqttCreateds,
+};

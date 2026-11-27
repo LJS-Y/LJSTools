@@ -1,6 +1,6 @@
 {
   "name": "ljs-tools",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "private": false,
   "description": "若依中后台项目重复写的判空、日期格式化、字典回显、金额千分位、国密加解密，这个包一次装齐（Vue3 + Element Plus，20 个方法库 + 9 个组件）",
   "main": "./index.umd.cjs",

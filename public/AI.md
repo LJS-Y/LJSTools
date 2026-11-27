@@ -144,7 +144,7 @@ this.$LJSfc.downloadBlobData(res.data, '导出结果.xlsx');
 
 | ❌ 错误 | ✅ 正确 | 原因 |
 | --- | --- | --- |
-| `import { LJSdate } from 'ljs-tools'`（裸 ESM 环境） | `import LjsTools from 'ljs-tools'; const { LJSdate } = LjsTools;` | 产物 ESM 只有 default 导出；具名导入依赖打包器 CJS 互操作，不保证成立 |
+| 裸 Node ESM 直接 `import { LJSdate } from 'ljs-tools'` | `import LjsTools from 'ljs-tools'; const { LJSdate } = LjsTools;` | 裸 Node ESM 无打包器参与，按 main 解析到 UMD（CJS），具名导入不成立；打包器（Vite/webpack/Rsbuild）走 module 字段解析真 ESM，1.0.5 起具名导入成立（ESM 产物已补齐 29 个具名导出） |
 | `this.$LJSnum.checkNum(v)` | 用 `$LJSbase.fieldCheck` 或自行判断 | checkNum 是模块内部函数，不在 `$LJSnum` 对象上 |
 | `this.$LJSfc.numEnCheck({ form, key })` | `this.$LJSfc.numEnCheck(form, 'username')` | 该方法是位置参数签名，不是解构参数 |
 | `LJSWatermark.set(...)` 调用多次 | 全局只调一次 | 多次调用会叠加多个水印定时器 |
@@ -157,7 +157,7 @@ this.$LJSfc.downloadBlobData(res.data, '导出结果.xlsx');
 
 - **环境**：Vue ~3.3.4；组件需 Element Plus（@element-plus/icons-vue 仅 $LJSEl 用）；构建产物 ESM + UMD 双格式，`main` 指向 UMD。
 - **`Pagination.pagerCount` 惰性默认**：默认按屏宽取值（<992 → 5，否则 7），1.0.0 起为函数工厂（组件实例化时求值，模块加载不再触碰 document，Node 直导安全）；SSR 下渲染 Pagination 且不传 pagerCount 仍会取 document（本库整体不支持 SSR）。
-- **Node 直导安全（1.0.0 起）**：模块加载不再触碰 window/document——除 pagerCount 惰性默认外，Particles 的浏览器全局垫片（requestAnimFrame/particlesJS 等）已加 typeof window 守卫；Node/构建工具可直接 import 本包。
+- **Node 直导安全（1.0.0 起，1.0.5 补全 UMD）**：ESM 与 UMD/CJS 双路产物均可在 Node 直接加载——pagerCount 惰性默认、Particles 浏览器垫片 typeof window 守卫、UMD 样式注入 typeof document 守卫（1.0.5 新增）三处共同保证模块加载不触碰 DOM。`import` 与 `require` 均安全；SSR 渲染仍不支持（见上文）。
 - **`mqttCreateds` 不是即插即用**：它只做「连接 + 订阅 + 地址换算」的薄封装，`mqtt` 包需调用方自行 `import mqtt from 'mqtt'` 并作为 `init` 第一个入参注入（本库零 mqtt 依赖）；收消息/发消息直接透传底层 `client`（见「MQTT 详细 API」）。
 - **JSDoc 与实现不一致**：`$LJSfc.numDxsCheck` 的 zs/ws 实际默认 10/2（注释写不限位）。
 - **`Particles`** 会设置 `document.body.style.overflow='hidden'`，页面级副作用。
